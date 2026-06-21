@@ -1,178 +1,239 @@
 # PRD — RailsForge
-**Portal de curaduría para el ecosistema Ruby/Rails — gemas, herramientas y arquitecturas de referencia**
+**A curated portal for the Ruby/Rails ecosystem — gems, tools, and reference architectures**
 
-Versión: 0.1 · Fecha: 2026-06-21 · Owner: Eduardo
+Version: 0.1 · Date: 2026-06-21 · Owner: Eduardo
 
 ---
 
-## 1. Visión
+## 1. Vision
 
-Un directorio curado, tipo *docs site*, donde la comunidad Ruby/Rails encuentra y evalúa gemas, herramientas, plantillas de arquitectura y patrones de implementación recomendados — con la estética minimalista, rápida y "sin BS" de prjct.app: navegación lateral tipo documentación, command palette (`Cmd+K`), dark mode por defecto, contenido denso pero escaneable, cero fricción.
+A curated, docs-site-style directory where the Ruby/Rails community finds and evaluates gems, tools, architecture templates, and recommended implementation patterns — with its own minimalist, fast, no-BS aesthetic: documentation-style sidebar navigation, command palette (`Cmd+K`), dark mode by default, dense but scannable content, zero friction.
 
-No es un agregador genérico (no es "Awesome Ruby" en markdown). Es curado, versionado, con metadata estructurada (mantenimiento activo, compatibilidad con Rails 8, alternativas, trade-offs) y pensado para que un equipo decida rápido "¿qué gema/patrón uso para X?".
+It is not a generic aggregator (not "Awesome Ruby" in markdown). It's curated, versioned, with structured metadata (active maintenance, Rails 8 compatibility, alternatives, trade-offs), built so a team can quickly decide "which gem/pattern should I use for X?".
 
-### 1.1 Referencia, no copia
+### 1.1 Secondary goal: personal brand
 
-prjct.app (de un conocido del owner) es la referencia de *forma*, no de *fondo*: layout tipo docs, fondo casi negro, tarjetas cortas, bloques `$ comando`. RailsForge toma ese lenguaje visual pero el producto es distinto en categoría y propósito:
+Beyond the product itself, RailsForge is a *build in public* piece for the owner's visibility in the Ruby/Rails community: a public, well-documented GitHub repo, with an open PRD and technical decisions (ADRs), designed to generate interest/contributions and position the owner as a technical reference. This shapes decisions like: a polished README, CONTRIBUTING.md, a visible changelog, and possible progress posts ("shipping log") on social media.
 
-| | prjct.app | RailsForge |
-|---|---|---|
-| Qué es | CLI de productividad para Claude Code | Directorio curado de gemas/herramientas/arquitecturas |
-| Audiencia | Indie hackers usando Claude Code | Desarrolladores Ruby/Rails tomando decisiones de stack |
-| Contenido | Comandos del propio CLI | Curaduría editorial de recursos de terceros |
-| Mecánica central | Ejecutar comandos | Buscar, comparar, votar, enviar recursos |
+## 2. Problem
 
-No se reutiliza copy, código ni assets de prjct.app — solo el lenguaje visual (dark, denso, sin fricción) adaptado a un dominio completamente distinto.
+- "Awesome X" lists on GitHub are outdated, unopinionated, and lack context on when to use each thing.
+- Choosing gems for Rails 8 (Hotwire-first, no Webpacker, Solid Queue/Cache/Cable) requires cross-referencing multiple sources.
+- There's no single place that combines: gems + reference architectures (e.g., "Service Objects vs Interactor vs dry-monads") + documented decisions (ADRs) in one navigable site.
 
-### 1.2 Objetivo secundario: marca personal
+## 3. Target users
 
-Además del producto, RailsForge es una pieza de *build in public* para visibilidad del owner en la comunidad Ruby/Rails: repo público en GitHub, documentado, con PRD y decisiones técnicas abiertas (ADRs), pensado para generar interés/contribuciones y posicionar al owner como referente técnico. Esto influye en decisiones como: README cuidado, CONTRIBUTING.md, changelog visible, y posibles posts de avance ("shipping log") en redes.
+- **Rails developers (mid/senior)** evaluating a stack for a new project.
+- **Tech leads** who need to justify architecture decisions to their team.
+- **Gem maintainers** who want curated visibility (not listing spam).
 
-## 2. Problema
+## 4. Scope
 
-- Las listas "Awesome X" en GitHub están desactualizadas, sin opinión y sin contexto de cuándo usar cada cosa.
-- Elegir gemas para Rails 8 (Hotwire-first, sin Webpacker, Solid Queue/Cache/Cable) requiere cruzar varias fuentes.
-- No existe un lugar que combine: gemas + arquitecturas de referencia (ej. "Service Objects vs Interactor vs dry-monads") + decisiones documentadas (ADRs) en un solo sitio navegable.
+### MVP (Phase 1)
+- **Resource** catalog (gem, tool, or architecture pattern) with a detailed profile page.
+- Categories and tags; full-text search.
+- Curated collections ("API-only stack", "Multi-tenant SaaS stack").
+- Voting/bookmarking for authenticated users.
+- Comparison page between 2-3 resources.
+- Community resource submissions (moderated).
+- Admin panel for moderation and editing.
 
-## 3. Usuarios objetivo
+### Phase 2
+- Executable code snippets/examples per resource.
+- ADRs (Architecture Decision Records) as linkable first-party content (not just external links).
+- Public read-only API (JSON) for third-party integrations.
+- Weekly newsletter generated from new/trending resources.
+- Automatic gem "health" scoring (latest release, open issues, via GitHub API).
 
-- **Rails developers (mid/senior)** evaluando stack para un proyecto nuevo.
-- **Tech leads** que necesitan justificar decisiones de arquitectura a su equipo.
-- **Maintainers de gemas** que quieren visibilidad curada (no spam de listados).
+### Out of scope (for now)
+- Extensive forums/discussion (a simple comment system is used instead of Discourse).
+- Paid marketplace / sponsorships.
 
-## 4. Alcance
+## 5. Data model (high level)
 
-### MVP (Fase 1)
-- Catálogo de **Recursos** (gema, herramienta o patrón de arquitectura) con ficha detallada.
-- Categorías y tags; búsqueda full-text.
-- Colecciones curadas ("Stack para API-only", "Stack para SaaS multi-tenant").
-- Votación/bookmark de usuarios autenticados.
-- Página de comparación entre 2-3 recursos.
-- Envío de recursos por la comunidad (moderado).
-- Admin panel para moderación y edición.
+All tables use UUID PKs, soft-delete via `paranoia`, timestamps.
 
-### Fase 2
-- Snippets/ejemplos de código ejecutables por recurso.
-- ADRs (Architecture Decision Records) enlazables como contenido propio (no solo links externos).
-- API pública read-only (JSON) para integraciones / `prjct cli`-style.
-- Newsletter semanal generado desde recursos nuevos/trending.
-- Scoring automático de "salud" de gema (último release, issues abiertos, vía GitHub API).
+- **User** — Devise (admin) + public auth via JWT/OAuth (GitHub login is natural for this audience).
+- **Resource** — `name`, `slug`, `kind` (string enum: `gem`, `tool`, `architecture`, `pattern`), `summary`, `repo_url`, `docs_url`, `status` (enum: `active`, `archived`, `pending_review`), `rails_compatibility` (jsonb: `["7.1","8.0"]`).
+- **Category** — hierarchical (`parent_id`), e.g. Background Jobs > Sidekiq/GoodJob/Solid Queue.
+- **Tag** — free-form, many-to-many with `Resource` via `ResourceTag`.
+- **Collection** — editorial curation ("stacks"), `CollectionResource` with `position`.
+- **Comparison** — groups N `Resource` records with a criteria table (`ComparisonCriterion` + `ComparisonScore`).
+- **Submission** — resource submitted by a user, `status` (`pending`, `approved`, `rejected`), reviewed by admin.
+- **Vote** — polymorphic (`votable_type`/`votable_id`), one vote per user per resource.
+- **Bookmark** — user-resource relationship.
+- **Comment** — per resource, moderatable, soft-delete.
+- **AuditLog** — who approved/edited what (important for moderation).
 
-### Fuera de alcance (por ahora)
-- Foros/discusión extensa (se usa sistema simple de comentarios, no Discourse).
-- Marketplace de pago / sponsorships.
+Search: `pg_search` with a combined tsvector over `name`, `summary`, `tags.name`. Materialized view `resource_search_indices` refreshed by a job (Sidekiq-cron) for ranking (votes + recency + health).
 
-## 5. Modelo de datos (alto nivel)
+## 6. Technical architecture
 
-Todas las tablas con PK UUID, soft-delete vía `paranoia`, timestamps.
+Base stack (per project conventions):
 
-- **User** — Devise (admin) + auth pública vía JWT/OAuth (GitHub login natural para esta audiencia).
-- **Resource** — `name`, `slug`, `kind` (enum string: `gem`, `tool`, `architecture`, `pattern`), `summary`, `repo_url`, `docs_url`, `status` (enum: `active`, `archived`, `pending_review`), `rails_compatibility` (jsonb: `["7.1","8.0"]`).
-- **Category** — jerárquica (`parent_id`), ej. Background Jobs > Sidekiq/GoodJob/Solid Queue.
-- **Tag** — libre, many-to-many con `Resource` vía `ResourceTag`.
-- **Collection** — curaduría editorial ("stacks"), `CollectionResource` con `position`.
-- **Comparison** — agrupa N `Resource` con tabla de criterios (`ComparisonCriterion` + `ComparisonScore`).
-- **Submission** — recurso enviado por usuario, `status` (`pending`, `approved`, `rejected`), revisada por admin.
-- **Vote** — polimórfico (`votable_type`/`votable_id`), un voto por usuario por recurso.
-- **Bookmark** — relación user-resource.
-- **Comment** — por recurso, moderable, soft-delete.
-- **AuditLog** — quién aprobó/editó qué (importante para moderación).
+- **Rails 8** full-stack (not API-only) — Hotwire (Turbo + Stimulus) as the interactivity layer, no SPA framework.
+- **Tailwind CSS** via `tailwindcss-rails`, with custom design tokens (monospace typography for metadata, dark-first palette, high contrast).
+- **PostgreSQL** — UUID PKs, `paranoia` for soft-delete, `pg_search` for tsvectors, materialized views for rankings/analytics.
+- **Redis + Sidekiq 7** — `sidekiq-cron` for refreshing gem health (GitHub API) and materialized views; `sidekiq-unique-jobs` to avoid duplicates in imports.
+- **Pundit** — role-based policies (`guest`, `member`, `admin`) over `Submission`, `Comment`, `Resource`.
+- **AASM** — state machine for `Submission` (`pending → in_review → approved/rejected`) and `Resource#status`.
+- **Pagy** — pagination for catalog and admin listings.
+- **Draper** — decorators for `Resource` presentation (compatibility badges, "last updated" formatting).
+- **Active Storage** — gem/tool logos (local in dev, S3 in prod).
+- **Karafka** — not used in MVP (no external events); evaluated in Phase 2 if connected to a usage/analytics event pipeline.
+- **Sentry** for error tracking; **JWT** for public API auth (Phase 2); **Devise** only for the admin panel.
 
-Búsqueda: `pg_search` con tsvector combinado sobre `name`, `summary`, `tags.name`. Vista materializada `resource_search_indices` refrescada por job (Sidekiq-cron) para ranking (votos + recency + salud).
+Application layers (following non-negotiable conventions):
 
-## 6. Arquitectura técnica
+- **Service Objects** (`ApplicationService` subclasses) for: `Resources::ApproveSubmission`, `Resources::RefreshHealthScore`, `Search::ReindexResource`, `Collections::Reorder`.
+- **Query Objects** (`ActionQuery`/`FiltersActionQuery`) for: `Resources::FilteredQuery` (by category, tag, kind, compatibility), `Resources::TrendingQuery`.
+- Thin controllers, centralized `rescue_from` in `ApplicationController`.
+- `normalizes` on models to sanitize `slug`, `repo_url`, etc. — no business-logic callbacks.
+- String-backed enums for all states (`status`, `kind`).
+- RSpec + FactoryBot + WebMock/VCR (for GitHub API calls) + SimpleCov ≥90%.
 
-Stack base (según convenciones del proyecto):
+## 7. UX / Design
 
-- **Rails 8** full-stack (no API-only) — Hotwire (Turbo + Stimulus) como capa de interactividad, sin SPA framework.
-- **Tailwind CSS** vía `tailwindcss-rails`, con design tokens propios inspirados en prjct.app (tipografía monoespaciada para metadata, paleta dark-first, alto contraste).
-- **PostgreSQL** — UUID PKs, `paranoia` para soft-delete, `pg_search` para tsvectors, vistas materializadas para rankings/analytics.
-- **Redis + Sidekiq 7** — `sidekiq-cron` para refresh de salud de gemas (GitHub API) y materialized views; `sidekiq-unique-jobs` para evitar duplicados en imports.
-- **Pundit** — políticas por rol (`guest`, `member`, `admin`) sobre `Submission`, `Comment`, `Resource`.
-- **AASM** — estado de `Submission` (`pending → in_review → approved/rejected`) y `Resource#status`.
-- **Pagy** — paginación en listados de catálogo y admin.
-- **Draper** — decoradores para presentación de `Resource` (badges de compatibilidad, formato de "última actualización").
-- **Active Storage** — logos de gemas/herramientas (local en dev, S3 en prod).
-- **Karafka** — no aplica en MVP (no hay eventos externos); se evalúa en Fase 2 si se conecta a un pipeline de eventos de uso/analytics.
-- **Sentry** para errores; **JWT** para auth de API pública (Fase 2); **Devise** solo para el panel admin.
+RailsForge's own palette and typography:
 
-Capas de aplicación (siguiendo convenciones no negociables):
+- Background `rgb(10,10,10)` (near-pure black), text `rgb(250,250,250)` — high contrast, no intermediate filler grays.
+- System sans-serif typography (`ui-sans-serif/system-ui`), no monospace for body copy — the "technical" look comes from layout and `$ commands`, not the font.
+- Aggressive typographic hierarchy: H1 at 60px, generous whitespace, content in short card-style blocks ("Quick Start", "Command Reference", "Philosophy", "Git Integration", "Best Practices", "MCP Integration") instead of long prose.
+- "Command" blocks (`$ bundle add sidekiq`) as a recurring visual element to convey immediate action.
 
-- **Service Objects** (`ApplicationService` subclasses) para: `Resources::ApproveSubmission`, `Resources::RefreshHealthScore`, `Search::ReindexResource`, `Collections::Reorder`.
-- **Query Objects** (`ActionQuery`/`FiltersActionQuery`) para: `Resources::FilteredQuery` (por categoría, tag, kind, compatibilidad), `Resources::TrendingQuery`.
-- Controladores delgados, `rescue_from` centralizado en `ApplicationController`.
-- `normalizes` en modelos para sanitizar `slug`, `repo_url`, etc. — sin callbacks de negocio.
-- Enums string-backed en todos los estados (`status`, `kind`).
-- RSpec + FactoryBot + WebMock/VCR (para llamadas a GitHub API) + SimpleCov ≥90%.
+Applied to RailsForge:
 
-## 7. UX / Diseño (inspirado en prjct.app)
+- **Docs-style layout**: fixed sidebar navigation with collapsible categories, central content, breadcrumbs.
+- **Near-black background (`#0a0a0a`) / near-white text (`#fafafa`)**, system sans-serif (no custom font), optional light-mode toggle.
+- **Short cards** on home/category pages (in the style of "Quick Start") instead of dense text listings — each `Resource` previews as a card with 1-2 lines, not a long paragraph.
+- **Command palette** (`Cmd+K` / `Ctrl+K`) for instant search — Stimulus controller + Turbo Frame for results.
+- **Resource profile pages** dense but scannable: status/compatibility badges, metrics (stars, latest release), CTA to repo/docs, related resources; the "install command" (`bundle add x`) is shown as a `$ command` block.
+- **No signup friction**: browse and search without an account; login (Google/GitHub OAuth) only required to vote/submit/comment.
+- Everything server-rendered with Turbo Streams for updates (votes, comments) without a page reload.
 
-Paleta y tipografía confirmadas inspeccionando prjct.app/docs en vivo:
+## 8. Key flows
 
-- Fondo `rgb(10,10,10)` (casi negro puro), texto `rgb(250,250,250)` — alto contraste, sin grises intermedios de relleno.
-- Tipografía sans-serif de sistema (`ui-sans-serif/system-ui`), sin monoespaciada para el copy — el look "técnico" viene del layout y los `$ comandos`, no de la fuente.
-- Jerarquía tipográfica agresiva: H1 a 60px, mucho espacio en blanco, contenido en bloques cortos tipo tarjeta ("Quick Start", "Command Reference", "Philosophy", "Git Integration", "Best Practices", "MCP Integration") en vez de prosa larga.
-- Bloques de "comando" (`$ npm install -g prjct-cli`) como elemento visual recurrente para transmitir acción inmediata.
+1. **Discover**: user searches "background jobs Rails 8" → results with a quick comparison → opens a resource page → sees alternatives.
+2. **Compare**: user selects 2-3 resources → side-by-side criteria table.
+3. **Submit a resource**: logged-in user submits a new gem → becomes a `Submission` (AASM `pending`) → admin reviews via the panel → approved → published as a `Resource`.
+4. **Curate a collection**: admin/editor creates a `Collection` ("Multi-tenant SaaS stack") and orders resources.
 
-Aplicado a RailsForge:
+## 8.1 Google integration
 
-- **Layout tipo docs**: sidebar de navegación fija con categorías colapsables, contenido central, breadcrumbs.
-- **Fondo casi negro (`#0a0a0a`) / texto casi blanco (`#fafafa`)**, sans-serif de sistema (sin custom font), toggle a light mode opcional.
-- **Tarjetas cortas** en home/categoría (estilo "Quick Start") en vez de listados densos de texto — cada `Resource` se previsualiza como tarjeta con 1-2 líneas, no párrafo largo.
-- **Command palette** (`Cmd+K` / `Ctrl+K`) para búsqueda instantánea — Stimulus controller + Turbo Frame para resultados.
-- **Fichas de recurso** densas pero escaneables: badges de estado/compatibilidad, métricas (stars, último release), CTA a repo/docs, recursos relacionados; el "comando de instalación" (`bundle add x`) se muestra igual que los `$ comandos` de prjct.app.
-- **Sin fricción de registro**: navegar y buscar sin cuenta; login (Google/GitHub OAuth) solo para votar/enviar/comentar.
-- Todo renderizado server-side con Turbo Streams para actualizaciones (votos, comentarios) sin reload.
+Two concrete integrations that provide immediate value:
 
-## 8. Flujos clave
+**a) Google OAuth (alternative login to GitHub)**
+- `omniauth-google-oauth2` + `omniauth-rails_csrf_protection` gems.
+- Create a project in [Google Cloud Console](https://console.cloud.google.com) → "APIs & Services" → "Credentials" → "Create OAuth client ID" (*Web application* type) → add `https://railsforge.app/users/auth/google_oauth2/callback` as the redirect URI.
+- Store `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in `Rails.application.credentials` (not in a versioned `.env`).
+- `Devise` already supports `omniauthable`; add `:google_oauth2` as a provider alongside `:github`.
+- Service Object `Auth::FromOmniauth` unifies `User` creation/login for both providers (avoids duplicating logic in the callback controller).
 
-1. **Descubrir**: usuario busca "background jobs Rails 8" → resultados con comparación rápida → entra a ficha → ve alternativas.
-2. **Comparar**: usuario selecciona 2-3 recursos → tabla de criterios lado a lado.
-3. **Enviar recurso**: usuario logueado envía gema nueva → entra como `Submission` (AASM `pending`) → admin revisa vía panel → aprobado → se publica como `Resource`.
-4. **Curar colección**: admin/editor crea `Collection` ("Stack SaaS multi-tenant") y ordena recursos.
+**b) Google Search Console + GA4 (for growth/SEO)**
+- Search Console: verify the domain via a DNS TXT record or an HTML file in `public/` → lets us see which searches drive traffic to the catalog (key for knowing which gems/categories to index better).
+- GA4: create a *property* in [Google Analytics](https://analytics.google.com), inject `gtag.js` in the layout (via `content_for :head` or the `gtag` gem to avoid hardcoding the snippet) — measure internal search CTR and CTAs to external repos (metric already defined in section 10).
+- Both are enabled only in `production` (via a `Rails.env.production?` helper in the tag partial).
 
-## 8.1 Integración con Google
-
-Dos conexiones concretas que aportan valor inmediato:
-
-**a) Google OAuth (login alternativo a GitHub)**
-- Gema `omniauth-google-oauth2` + `omniauth-rails_csrf_protection`.
-- Crear proyecto en [Google Cloud Console](https://console.cloud.google.com) → "APIs & Services" → "Credentials" → "Create OAuth client ID" (tipo *Web application*) → agregar `https://railsforge.app/users/auth/google_oauth2/callback` como redirect URI.
-- Guardar `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` en `Rails.application.credentials` (no en `.env` versionado).
-- `Devise` ya soporta `omniauthable`; se agrega `:google_oauth2` como provider junto a `:github`.
-- Service Object `Auth::FromOmniauth` unifica la creación/login de `User` para ambos providers (evita duplicar lógica en el callback controller).
-
-**b) Google Search Console + GA4 (para crecimiento/SEO)**
-- Search Console: verificar dominio vía registro DNS TXT o archivo HTML en `public/` → permite ver qué búsquedas traen tráfico al catálogo (clave para saber qué gemas/categorías indexar mejor).
-- GA4: crear *property* en [Google Analytics](https://analytics.google.com), insertar `gtag.js` en el layout (vía `content_for :head` o gema `gtag` para no hardcodear el snippet) — medir CTR de búsqueda interna y de los CTAs hacia repos externos (métrica ya definida en sección 10).
-- Ambas se activan solo en `production` (helper `Rails.env.production?` en el partial del tag).
-
-No se contempla por ahora Google Cloud como infraestructura (se mantiene Heroku/Fly.io/Render — fuera del alcance de este PRD) ni integración con Workspace (Docs/Sheets), salvo que surja una necesidad editorial concreta.
+Google Cloud as infrastructure is not in scope for now (we stay on Heroku/Fly.io/Render — out of scope for this PRD), nor is Workspace integration (Docs/Sheets), unless a concrete editorial need arises.
 
 ## 9. Roadmap
 
-| Fase | Contenido | Duración estimada |
+| Phase | Content | Estimated duration |
 |---|---|---|
-| 0 | Setup Rails 8 + Hotwire + Tailwind, CI, modelos base, seeds | 1-2 semanas |
-| 1 (MVP) | Catálogo, búsqueda, colecciones, votos, submission flow, admin | 4-6 semanas |
-| 2 | Comparador, salud automática de gemas, ADRs, API pública | 3-4 semanas |
-| 3 | Newsletter, analytics de uso, mejoras de ranking | continuo |
+| 0 | Rails 8 + Hotwire + Tailwind setup, CI, base models, seeds | 1-2 weeks |
+| 1 (MVP) | Catalog, search, collections, votes, submission flow, admin | 4-6 weeks |
+| 2 | Comparator, automatic gem health, ADRs, public API | 3-4 weeks |
+| 3 | Newsletter, usage analytics, ranking improvements | ongoing |
 
-## 10. Métricas de éxito
+## 10. Success metrics
 
-- Recursos publicados y tasa de aprobación de submissions.
-- Búsquedas con resultado clickeado (CTR de búsqueda) > 60%.
-- Recursos con voto/bookmark por usuario activo.
-- Tiempo medio hasta "decisión" (proxy: visita a comparador antes de salir a repo externo).
+- Published resources and submission approval rate.
+- Searches with a clicked result (search CTR) > 60%.
+- Resources voted/bookmarked per active user.
+- Average time to "decision" (proxy: visit to comparator before leaving to an external repo).
 
-## 11. Riesgos
+## 11. Risks
 
-- **Calidad de curaduría**: sin moderación activa se degrada rápido a lista genérica → mitigar con `AASM` review flow obligatorio y editores asignados.
-- **Datos de salud de gemas**: dependencia de GitHub API (rate limits) → cache agresivo + Sidekiq-cron con backoff.
-- **Diferenciación**: el riesgo principal no es técnico, es de contenido/editorial — el PRD no resuelve esto, requiere proceso editorial humano desde el día 1.
+- **Curation quality**: without active moderation it quickly degrades into a generic list → mitigate with a mandatory `AASM` review flow and assigned editors.
+- **Gem health data**: dependency on the GitHub API (rate limits) → aggressive caching + Sidekiq-cron with backoff.
+- **Differentiation**: the main risk isn't technical, it's content/editorial — this PRD doesn't solve that, it requires a human editorial process from day one.
 
-## 12. Próximos pasos técnicos
+## 12. Next technical steps
 
-- Confirmar nombre/dominio del producto.
-- Definir esquema final de `Resource#kind` y taxonomía de categorías (primera pasada editorial, no solo schema).
-- Scaffold inicial: `rails new` (Rails 8, Hotwire, Tailwind, PostgreSQL), Pundit/AASM/Pagy/Draper/Paranoia/pg_search en Gemfile, RSpec setup.
+- Confirm product name/domain. → **Resolved: RailsForge.**
+- Define the final schema for `Resource#kind` and category taxonomy (first editorial pass, not just schema).
+- Initial scaffold: `rails new` (Rails 8, Hotwire, Tailwind, PostgreSQL), Pundit/AASM/Pagy/Draper/Paranoia/pg_search in the Gemfile, RSpec setup.
+
+## 13. Implementation plan (checklist for Claude Code)
+
+Strict execution order. Don't skip phases — each one assumes the previous is green on specs.
+
+### Phase 0 — Project setup
+
+- [ ] `rails new railsforge -d postgresql -j esbuild --css tailwind --skip-test` (Rails 8, Hotwire comes by default).
+- [ ] Gemfile — add and `bundle install`:
+  - `pundit`, `aasm`, `pagy`, `draper`, `paranoia`, `pg_search`
+  - `devise`, `omniauth-google-oauth2`, `omniauth-github`, `omniauth-rails_csrf_protection`
+  - `sidekiq`, `sidekiq-cron`, `sidekiq-unique-jobs`, `redis`
+  - `sentry-ruby`, `sentry-rails`
+  - `development, test` group: `rspec-rails`, `factory_bot_rails`, `webmock`, `vcr`, `simplecov`, `rubocop-rails-omakase`
+- [ ] `rails g rspec:install`; configure `SimpleCov` with a 90% threshold in `spec/spec_helper.rb`.
+- [ ] Configure `config/database.yml` and enable `pgcrypto`/`uuid-ossp` for `gen_random_uuid()`.
+- [ ] `config/initializers/generators.rb` → force `primary_key_type: :uuid` by default in generators.
+- [ ] Base `ApplicationRecord`: include the `normalizes` convention, no business-logic callbacks.
+- [ ] `ApplicationService` (base class with `.call`) and `ActionQuery` / `FiltersActionQuery` (base classes) in `app/services` and `app/queries`.
+- [ ] `ApplicationController` with centralized `rescue_from` (`Pundit::NotAuthorizedError`, `ActiveRecord::RecordNotFound`).
+- [ ] Basic CI (GitHub Actions): `bundle exec rspec` + `rubocop`.
+- [ ] Base Tailwind layout: `#0a0a0a` / `#fafafa` palette, sidebar + central content (see section 7).
+
+### Phase 1 — Models and migrations (in this order, per FK dependencies)
+
+- [ ] `User` (Devise + `omniauthable`, `guest/member/admin` roles as a string enum)
+- [ ] `Category` (hierarchical, nullable `parent_id` uuid, `paranoia`)
+- [ ] `Tag` (`paranoia`)
+- [ ] `Resource` (`kind`, `status` string enums; `rails_compatibility` jsonb; `paranoia`; unique index on `slug` scoped to `deleted_at`)
+- [ ] `ResourceTag` (join table `resource_id` + `tag_id`)
+- [ ] `Collection` + `CollectionResource` (with `position`)
+- [ ] `Submission` (AASM: `pending → in_review → approved/rejected`)
+- [ ] `Vote` (polymorphic `votable_type`/`votable_id`, uniqueness on `user_id + votable` scoped to `deleted_at`)
+- [ ] `Bookmark` (uniqueness on `user_id + resource_id`)
+- [ ] `Comment` (`paranoia`)
+- [ ] `Comparison` + `ComparisonCriterion` + `ComparisonScore`
+- [ ] `AuditLog`
+- [ ] `resource_search_indices` materialized view (raw SQL migration) + GIN index on tsvector.
+- [ ] `pg_search_scope` on `Resource` over `name`, `summary`, `tags.name`.
+- [ ] Factories (`FactoryBot`) for every model before moving on to controllers.
+- [ ] Model specs (validations, scopes, AASM transitions) — green before Phase 2.
+
+### Phase 2 — Application layer (services / queries / policies)
+
+- [ ] `Resources::FilteredQuery`, `Resources::TrendingQuery` (`ActionQuery`/`FiltersActionQuery`)
+- [ ] `Resources::ApproveSubmission`, `Resources::RejectSubmission` (`ApplicationService`)
+- [ ] `Search::ReindexResource` (job + service that refreshes the materialized view)
+- [ ] `Collections::Reorder`
+- [ ] `Auth::FromOmniauth` (unifies Google/GitHub login)
+- [ ] Pundit policies: `ResourcePolicy`, `SubmissionPolicy`, `CommentPolicy`
+- [ ] Service/query/policy specs — green before Phase 3.
+
+### Phase 3 — Controllers, views, Hotwire
+
+- [ ] `ResourcesController` (`index`, `show`) using `Resources::FilteredQuery` + Pagy + Draper (`ResourceDecorator`)
+- [ ] `CategoriesController`, `CollectionsController` (public read-only)
+- [ ] `SubmissionsController` (`new`/`create` for members)
+- [ ] `ComparisonsController` (`show` with N resources via params)
+- [ ] `Admin::SubmissionsController`, `Admin::ResourcesController` (admin namespace, Pundit-gated)
+- [ ] `command_palette_controller.js` Stimulus controller (`Cmd+K`) + Turbo Frame for results
+- [ ] Turbo Streams for votes/bookmarks/comments without reload
+- [ ] Views: short cards in index, dense profile page in show (see section 7)
+- [ ] Request specs / system specs (Capybara) for the flows in section 8.
+
+### Phase 4 — Integrations and polish
+
+- [ ] Google OAuth + GitHub OAuth working end-to-end (section 8.1)
+- [ ] GA4 + Search Console (`production` only)
+- [ ] Sidekiq-cron job: refresh gem health via GitHub API (with VCR in specs)
+- [ ] Realistic seeds (`db/seeds.rb`) with real Rails-ecosystem categories/resources for demo purposes
+- [ ] README/CONTRIBUTING/CHANGELOG (personal brand goal, section 1.1)
+- [ ] Deploy to Fly.io/Render + domain.
+
+Each checkbox implies: code + specs + clean `rubocop` before moving to the next one. Don't advance phases with red specs.

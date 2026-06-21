@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "RailsForge" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+
+  <body class="bg-ink text-paper">
+    <div class="flex min-h-screen">
+      <aside class="hidden w-64 shrink-0 border-r border-paper/10 px-4 py-6 md:block">
+        <%= link_to "RailsForge", root_path, class: "mb-8 block text-lg font-semibold tracking-tight" %>
+        <nav class="space-y-1 text-sm">
+          <%= link_to "Browse", root_path, class: "block rounded px-2 py-1.5 text-paper/70 hover:bg-paper/5 hover:text-paper" %>
+          <%= link_to "Collections", root_path, class: "block rounded px-2 py-1.5 text-paper/70 hover:bg-paper/5 hover:text-paper" %>
+          <%= link_to "Compare", root_path, class: "block rounded px-2 py-1.5 text-paper/70 hover:bg-paper/5 hover:text-paper" %>
+          <%= link_to "Submit a resource", root_path, class: "block rounded px-2 py-1.5 text-paper/70 hover:bg-paper/5 hover:text-paper" %>
+        </nav>
+      </aside>
+
+      <div class="flex-1">
+        <header class="flex items-center justify-between border-b border-paper/10 px-6 py-4">
+          <nav class="text-sm text-paper/50"><%= yield :breadcrumbs %></nav>
+          <button type="button" class="flex items-center gap-2 rounded border border-paper/15 px-3 py-1.5 text-sm text-paper/60">
+            <span>Search</span>
+            <kbd class="rounded bg-paper/10 px-1.5 py-0.5 text-xs">&#8984;K</kbd>
+          </button>
+        </header>
+
+        <main class="px-6 py-8">
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
