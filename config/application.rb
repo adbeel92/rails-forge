@@ -38,5 +38,9 @@ module Railsforge
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    # Raw SQL features (materialized views, GIN indexes) aren't representable
+    # in schema.rb, so dump the schema as SQL instead.
+    config.active_record.schema_format = :sql
   end
 end

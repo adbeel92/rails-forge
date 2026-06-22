@@ -178,7 +178,7 @@ Strict execution order. Don't skip phases — each one assumes the previous is g
   - `sentry-ruby`, `sentry-rails`
   - `development, test` group: `rspec-rails`, `factory_bot_rails`, `webmock`, `vcr`, `simplecov`, `rubocop-rails-omakase`
 - [ ] `rails g rspec:install`; configure `SimpleCov` with a 90% threshold in `spec/spec_helper.rb`.
-- [ ] Configure `config/database.yml` and enable `pgcrypto`/`uuid-ossp` for `gen_random_uuid()`.
+- [ ] Configure `config/database.yml` and enable `pgcrypto` for `gen_random_uuid()`.
 - [ ] `config/initializers/generators.rb` → force `primary_key_type: :uuid` by default in generators.
 - [ ] Base `ApplicationRecord`: include the `normalizes` convention, no business-logic callbacks.
 - [ ] `ApplicationService` (base class with `.call`) and `ActionQuery` / `FiltersActionQuery` (base classes) in `app/services` and `app/queries`.

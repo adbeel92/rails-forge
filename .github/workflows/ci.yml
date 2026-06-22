@@ -68,6 +68,9 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
+      - name: Install postgresql-client
+        run: sudo apt-get update && sudo apt-get install -y libpq-dev postgresql-client
+
       - name: Set up database
         run: bin/rails db:create db:schema:load
 

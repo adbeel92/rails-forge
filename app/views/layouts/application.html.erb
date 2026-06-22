@@ -44,6 +44,13 @@
         </header>
 
         <main class="px-6 py-8">
+          <% if notice %>
+            <p class="mb-4 rounded border border-paper/15 px-3 py-2 text-sm">&#10003; <%= notice %></p>
+          <% end %>
+          <% if alert %>
+            <p class="mb-4 rounded border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">&#9888; <%= alert %></p>
+          <% end %>
+
           <%= yield %>
         </main>
       </div>
