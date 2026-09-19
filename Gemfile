@@ -63,7 +63,7 @@ gem "sidekiq-cron"
 gem "sidekiq-unique-jobs"
 # Pinned below 3.0: connection_pool 3.0.x has a syntax incompatibility with Ruby 3.3.0
 # (anonymous **rest forwarding inside a block raises a SyntaxError at require time).
-gem "connection_pool", "~> 2.5"
+gem "connection_pool", "~> 3.0"
 
 # Error tracking
 gem "sentry-ruby"
