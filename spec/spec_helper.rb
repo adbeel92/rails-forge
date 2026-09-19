@@ -5,7 +5,10 @@ if File.basename($PROGRAM_NAME) == "rspec"
   require "simplecov"
   SimpleCov.start "rails" do
     add_filter "/spec/"
-    minimum_coverage 90
+    # rswag's swaggerize rake task runs rspec with `--dry-run` against only
+    # spec/requests/**, so it will never hit full-suite coverage — skip the
+    # threshold for that pass instead of failing it on every doc regeneration.
+    minimum_coverage 90 unless ARGV.include?("--dry-run")
   end
 end
 

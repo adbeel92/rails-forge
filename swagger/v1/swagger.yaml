@@ -1,0 +1,13 @@
+---
+openapi: 3.0.1
+info:
+  title: RailsForge API
+  version: v1
+  description: API pública de RailsForge (catálogo, colecciones, comparador) — Phase
+    2 del roadmap.
+paths: {}
+servers:
+- url: https://{defaultHost}
+  variables:
+    defaultHost:
+      default: localhost:3000

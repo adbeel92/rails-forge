@@ -1,4 +1,11 @@
 Rails.application.routes.draw do
+  # Swagger UI + raw spec files for the public API. Gated outside production by default —
+  # set ENABLE_API_DOCS=true to expose it on a given deploy (e.g. staging demos).
+  if Rails.env.local? || ENV["ENABLE_API_DOCS"] == "true"
+    mount Rswag::Ui::Engine => "/api-docs"
+    mount Rswag::Api::Engine => "/api-docs"
+  end
+
   devise_for :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

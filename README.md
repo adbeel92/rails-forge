@@ -12,7 +12,15 @@ See [`PRD.md`](./PRD.md) for the full detail: vision, data model, technical arch
 
 ## Stack
 
-Ruby 3.x · Rails 8 · Hotwire (Turbo + Stimulus) · Tailwind CSS · PostgreSQL · Redis/Sidekiq · Pundit · AASM · Pagy · Draper · RSpec
+Ruby 3.x · Rails 8 · Hotwire (Turbo + Stimulus) · Tailwind CSS · PostgreSQL · Redis/Sidekiq · Pundit · AASM · Pagy · Draper · RSpec · Rswag (Swagger/OpenAPI, Phase 2 public API)
+
+## API Docs
+
+```bash
+bundle exec rake rswag:specs:swaggerize   # regenera swagger/v1/swagger.yaml desde spec/requests/api/**
+```
+
+Swagger UI en `/api-docs` (solo development/test por defecto; `ENABLE_API_DOCS=true` para exponerlo en un deploy). No hay endpoints de API todavía (Phase 2 del roadmap) — el setup queda listo para cuando se agreguen.
 
 ## Roadmap (summary)
 
